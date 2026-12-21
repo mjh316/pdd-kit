@@ -16,7 +16,7 @@ flowchart LR
   mcp --> astgrep
   astgrep --> natives["Native module<br/>packages/natives/"]
   skills --> cli["pdd-kit tool<br/>packages/core/src/backends/"]
-  cli --> backends["Proof backends<br/>verus, lemmascript, pulse-c,<br/>pulse-csharp, gobra, tla"]
+  cli --> backends["Proof backends<br/>verus, lemmascript, pulse-c,<br/>pulse-csharp, gobra, fstar-fsharp, tla"]
   backends --> tools["Pinned proof tools<br/>~/.pdd-kit/tools/"]
   installer["The installer<br/>scripts/install.*"] --> setup["pdd-kit setup<br/>packages/setup/"]
   setup --> integration

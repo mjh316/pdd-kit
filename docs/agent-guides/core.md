@@ -14,7 +14,7 @@ This guide is for contributors who change [`packages/core`](../../packages/core/
 | [`bin/`](../../packages/core/bin/) | `pdd-kit.mjs` and its wrappers `pdd-kit` (sh, Git Bash), `pdd-kit.ps1`, `pdd-kit.cmd`. The root `bin/pdd-kit.mjs` forwards here. |
 | [`src/cli.ts`](../../packages/core/src/cli.ts) | The command line, `help` and `--version` |
 | [`src/session.ts`](../../packages/core/src/session.ts) | `sessionEnvironment` and `pldbServer` |
-| [`src/backends/`](../../packages/core/src/backends/) | The six proof backends (`verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, `gobra`, `tla`), routing, pinned installs, and `pdd-kit tool` (`tool-cli.ts`). See [Proof backends](backends.md). |
+| [`src/backends/`](../../packages/core/src/backends/) | The seven proof backends (`verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, `gobra`, `fstar-fsharp`, `tla`), routing, pinned installs, and `pdd-kit tool` (`tool-cli.ts`). See [Proof backends](backends.md). |
 | [`src/plans/`](../../packages/core/src/plans/) | `pdd-kit tool plan check`: the plan's shape, Glossary, and scenarios against the unit's tests |
 | [`src/progress/`](../../packages/core/src/progress/) | `pdd-kit tool progress`: the progress record, the evidence each step needs, receipts of gate runs, and the status line and checklist that integrations draw. See [The progress record](#the-progress-record). |
 | [`src/workflows/lib/`](../../packages/core/src/workflows/lib/) | Mutation testing, differential probes, verdicts and the spec-quality gate |
@@ -124,6 +124,7 @@ A pin is the exact version of a proof tool that PDD Kit installs. Archive and pa
 | F\*, Z3 and KaRaMeL | `src/backends/pulse-c/toolchain.ts` | `fstarPin`, `fstarChecksums`, `fstarWindows`, `fstarReleases`, `fstarDarwinLibraries`, `fstarLicenseInputs`, `karamelPin` |
 | TLA+ tools, Apalache and the Java runtime | `src/backends/tla/pins.ts`, `src/backends/java-kit/pin-data.ts` | `tlaToolsPin`, `apalachePin`, `javaRuntimePin` |
 | Gobra, its Z3 solver, ANTLR, and sbt | `src/backends/gobra-kit/pin-data.ts`, `src/backends/gobra-kit/pins.ts` | `gobraPin`, `gobraZ3Pin`, `gobraJavaPin` |
+| F\* for F#: pulse-c's F\* release and pulse-csharp's .NET SDK, and the same F\* as the trust gate's plain data | `src/backends/fstar-fsharp/pins.ts`, `src/backends/fstar-fsharp/pin-data.ts` | `fsharpPins`, `fsharpFStarPin` |
 
 The backends use `src/backends/verifier-archives.ts` to select the release files at their pins. It builds the `artifacts` table (`PinnedTool` in `src/backends/install.ts`) for each relocatable tool. Each row is keyed by platform and architecture, such as `linux-x64` or `darwin-arm64`, and gives the file, its SHA-256 and its unpack folder. A row can list several parts, which all unpack into the one folder. The table's `base` URL names the host once.
 

@@ -323,13 +323,16 @@ def sourceCovers (backend : String) (target : String) (folder : Bool) (stem : St
           if backend = "gobra" then
             unit = target ∧ (target = stem ++ ".go" ∨ target = stem ++ ".gobra")
           else
-            if backend ≠ "lemmascript" then
-              false
+            if backend = "fstar-fsharp" then
+              unit = target ∧ (target = stem ++ ".fst" ∨ target = stem ++ ".fsti")
             else
-              if target ≠ stem ++ ".ts" ∧ target ≠ stem ++ ".mts" ∧ target ≠ stem ++ ".cts" then
+              if backend ≠ "lemmascript" then
                 false
               else
-                unit = target ∨ lean ≠ "" ∧ (unit = lean ++ ".types.lean" ∨ unit = lean ++ ".def.lean" ∨ unit = lean ++ ".spec.lean" ∨ unit = lean ++ ".proof.lean")
+                if target ≠ stem ++ ".ts" ∧ target ≠ stem ++ ".mts" ∧ target ≠ stem ++ ".cts" then
+                  false
+                else
+                  unit = target ∨ lean ≠ "" ∧ (unit = lean ++ ".types.lean" ∨ unit = lean ++ ".def.lean" ∨ unit = lean ++ ".spec.lean" ∨ unit = lean ++ ".proof.lean")
 
 def checkedConfig (spec : String) (config : String) (stem : String) : String :=
   if stem = "" ∨ spec ≠ stem ++ ".tla" then

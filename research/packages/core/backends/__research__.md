@@ -6,6 +6,7 @@ The backend registry routes units and exposes each checker’s diagnostic and ev
 
 ## Modules
 
+- [fstar-fsharp](fstar-fsharp/__research__.md)
 - [gobra](gobra/__research__.md)
 - [install](install/__research__.md)
 - [lemmascript](lemmascript/__research__.md)

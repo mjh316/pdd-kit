@@ -57,11 +57,11 @@ export const namedFor = (source: string, name: string) => {
 export const provesCode = (path: string) => /\.proof\.[^./]+$/.test(path) && !/\.test\.proof\.[^./]+$/.test(path);
 
 const besideKinds: readonly [RegExp, string][] = [
-  [/\.test\.[^./]+$|_spots_test\.go$/, "SPOTs: exact answers the contracts must imply"],
-  [/_refute_[^/]+\.go$/, "Refuted SPOTs"],
+  [/\.test\.[^./]+$|_spots_test\.go$|\.Spots\.fst$/, "SPOTs: exact answers the contracts must imply"],
+  [/_refute_[^/]+\.go$|(?:^|\/)refute\/[^/]+\.fst$/, "Refuted SPOTs"],
   [/_test\.go$/, "Go tests"],
   [/\.test\.proof\.[^./]+$/, "Proofs that the SPOTs follow from the contracts"],
-  [/\.spec\.[^./]+$|(?:^|\/)gobra_specs\.gobra$/, "Spec helpers"],
+  [/\.spec\.[^./]+$|(?:^|\/)gobra_specs\.gobra$|\.Spec\.fsti?$/, "Spec helpers"],
   [/\.proof\.[^./]+$/, "Proof"],
   [/\.(?:types|def)\.lean$/, "Generated from the source, never edited"],
 ];

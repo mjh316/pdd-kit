@@ -117,7 +117,7 @@ const unit = (name: string, file: string): Unit => ({ name, language: "C", sourc
 const lines = async (path: string) => (await readFile(path, "utf8").catch(() => "")).split("\n").filter(Boolean).map(line => JSON.parse(line) as string[]);
 
 test("pulse-c is registered, the default for C, and the registry still passes its rules with every skill on disk", async () => {
-    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "tla"]);
+    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "fstar-fsharp", "tla"]);
     assert.deepEqual(registryProblems(registry), []);
     assert.deepEqual(await missingSkills(registry, skillsRoot), []);
     assert.deepEqual(registry.filter(backend => backend.languages.includes("c")).map(backend => backend.id), ["pulse-c"]);

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { printedPath, printedText } from "../../workflows/lib/printed-path.ts";
 import { processFailure, runProcess, shellQuote } from "../../workflows/lib/processes.ts";
 import { installRemedy, isBuiltCheckout, sessionOffline, setupCommand, ToolInstallStop, toolsHome } from "../install.ts";
-import type { Unit } from "../types.ts";
+import type { Command, Unit } from "../types.ts";
 import { verifierText } from "../verifier-archives.ts";
 import { dotnetEnv, dotnetSdkHome, pinnedDotnetProgram } from "./dotnet.ts";
 import { dotnetInstall, palcsArchiveBuild, palcsCheckout, palcsPaths, palcsPin, palcsSdkPin } from "./setup.ts";
@@ -34,8 +34,34 @@ export interface PalcsDiagnostic { severity: string; code: string; message: stri
 /** What one palcs run produced in `out`: the F* files it wrote, every interface before its implementation. */
 export interface PalcsRun { command: string; program: string; exitCode: number | null; startError?: string; problems: string[]; diagnostics: PalcsDiagnostic[]; modules: string[]; out: string; output: string }
 
-/** The pinned SDK as palcs installs it: by setup's own install (`dotnetInstall`), from Microsoft's servers. */
+/** The pinned SDK as pdd-kit installs it: by setup's own install, from Microsoft's servers. */
 const sdkTool = { tool: palcsSdkPin.tool, version: palcsSdkPin.version, hosts: ["builds.dotnet.microsoft.com"] };
+
+/**
+ * The tools folder's dotnet when it has the pinned SDK (see `pinnedDotnetProgram`), asked in `cwd`. Where it doesn't,
+ * the SDK is installed there first by `install`, the backend's own setup command for it (pulse-csharp's `dotnetInstall`,
+ * fstar-fsharp's), holding the SDK's install lock as pdd-setup does; where that can't run or fails, this stops with
+ * ToolInstallStop, naming the SDK, its version and the failure. `who` says what runs on it, for that message. A dotnet on
+ * PATH is never taken instead.
+ */
+export async function ensurePinnedDotnet(cwd: string, signal: AbortSignal, install: Command, who: string): Promise<string> {
+    const pinned = await pinnedDotnetProgram(cwd);
+    if (pinned !== undefined) return pinned;
+    const missing = `${who} only on .NET SDK ${sdkTool.version} in ${dotnetSdkHome()}, which doesn't have it`;
+    if (sessionOffline(process.env)) {
+        throw new ToolInstallStop(sdkTool.tool, sdkTool.version, `${missing}, and this session is offline (ATOMIC_OFFLINE or PI_OFFLINE is set), so pdd-kit downloads nothing: install it with pdd-setup, or run online.`);
+    }
+    // pdd-setup's command, through install-lock.mjs, run by the Node.js running pdd-kit, whose warnings about loading
+    // TypeScript would only stand between a failure and what the install said. It installs into the tools folder this
+    // process reads, made absolute from where pdd-kit runs, not from `cwd`.
+    const [, ...locked] = setupCommand(install).argv;
+    const ran = await runProcess([process.execPath, ...locked], { cwd, signal, env: { ...process.env, PDD_KIT_TOOLS_HOME: resolve(toolsHome()), NODE_NO_WARNINGS: "1" } });
+    signal.throwIfAborted();
+    const installed = await pinnedDotnetProgram(cwd);
+    if (installed !== undefined) return installed;
+    const failure = processFailure(ran);
+    throw new ToolInstallStop(sdkTool.tool, sdkTool.version, `${missing}, and installing it there ${failure === undefined ? "finished without it" : `failed: ${failure}`}. ${installRemedy(sdkTool, process.platform)}`);
+}
 
 /**
  * The dotnet palcs runs on, the only one: the tools folder's, when it has the pinned SDK (see `pinnedDotnetProgram`),
@@ -44,24 +70,7 @@ const sdkTool = { tool: palcsSdkPin.tool, version: palcsSdkPin.version, hosts: [
  * SDK, its version and the failure. palcs's own launcher, which runs on whatever .NET the machine has, is never taken
  * instead, and neither is a dotnet on PATH.
  */
-export async function palcsDotnet(cwd: string, signal: AbortSignal): Promise<string> {
-    const pinned = await pinnedDotnetProgram(cwd);
-    if (pinned !== undefined) return pinned;
-    const missing = `palcs runs only on .NET SDK ${sdkTool.version} in ${dotnetSdkHome()}, which doesn't have it`;
-    if (sessionOffline(process.env)) {
-        throw new ToolInstallStop(sdkTool.tool, sdkTool.version, `${missing}, and this session is offline (ATOMIC_OFFLINE or PI_OFFLINE is set), so pdd-kit downloads nothing: install it with pdd-setup, or run online.`);
-    }
-    // pdd-setup's command, through install-lock.mjs, run by the Node.js running pdd-kit, whose warnings about loading
-    // TypeScript would only stand between a failure and what the install said. It installs into the tools folder this
-    // process reads, made absolute from where pdd-kit runs, not from `cwd`.
-    const [, ...locked] = setupCommand(dotnetInstall).argv;
-    const install = await runProcess([process.execPath, ...locked], { cwd, signal, env: { ...process.env, PDD_KIT_TOOLS_HOME: resolve(toolsHome()), NODE_NO_WARNINGS: "1" } });
-    signal.throwIfAborted();
-    const installed = await pinnedDotnetProgram(cwd);
-    if (installed !== undefined) return installed;
-    const failure = processFailure(install);
-    throw new ToolInstallStop(sdkTool.tool, sdkTool.version, `${missing}, and installing it there ${failure === undefined ? "finished without it" : `failed: ${failure}`}. ${installRemedy(sdkTool, process.platform)}`);
-}
+export const palcsDotnet = (cwd: string, signal: AbortSignal): Promise<string> => ensurePinnedDotnet(cwd, signal, dotnetInstall, "palcs runs");
 
 /**
  * Runs the pinned `palcs` over `files`, one compilation, writing one Pulse module per translated C# member into `out`,

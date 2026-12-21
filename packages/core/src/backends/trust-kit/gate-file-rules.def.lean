@@ -183,7 +183,7 @@ method namedFrom (t : String) (n : Nat) (name : String) returns (res : Bool)
     return _branch6
 
 method servesBackend (t : String) (backend : String) returns (res : Bool)
-  requires require_1: (backend = "lemmascript" ∨ backend = "pulse-c" ∨ backend = "pulse-csharp" ∨ backend = "verus" ∨ backend = "gobra" : Prop)
+  requires require_1: (backend = "lemmascript" ∨ backend = "pulse-c" ∨ backend = "pulse-csharp" ∨ backend = "verus" ∨ backend = "gobra" ∨ backend = "fstar-fsharp" : Prop)
   ensures ensures_1: ((∀ i : Nat, i < t.length → ¬(Pure.servesAt t i)) → (res ↔ (backend = "lemmascript" ∨ backend = "pulse-c" ∨ backend = "pulse-csharp") ∧ (∃ m : Nat, m < t.length ∧ JSString.slice t m (m + 15) = "trustGateModule")) : Prop)
   ensures ensures_2: (∀ s : Nat, s < t.length → Pure.servesAt t s → (∀ j : Nat, j < s → ¬(Pure.servesAt t j)) → (res ↔ (∃ p : Nat, s + 27 ≤ p ∧ p < t.length ∧ (∀ m : Nat, s + 27 ≤ m → m ≤ p → Pure.charOf t m ≠ "\n") ∧ JSString.slice t p (p + backend.length) = backend ∧ (∃ a : Nat, s + 27 ≤ a ∧ a ≤ p ∧ (a = s + 27 ∨ Pure.charOf t (a - 1) = ",") ∧ (∀ m : Nat, a ≤ m → m < p → Pure.isTrimmed (Pure.charOf t m))) ∧ (∃ z : Nat, p + backend.length ≤ z ∧ z ≤ t.length ∧ (z = t.length ∨ Pure.charOf t z = "," ∨ Pure.charOf t z = "\n") ∧ (∀ m : Nat, p + backend.length ≤ m → m < z → Pure.isTrimmed (Pure.charOf t m) ∧ Pure.charOf t m ≠ "\n")))) : Prop)
   do

@@ -31,9 +31,9 @@ const resolve = (target: Unit, settings: BackendSettings = {}, override?: string
 
 const stops = (message: RegExp) => (error: unknown) => error instanceof BackendResolutionStop && message.test(error.message);
 
-test("the registry passes every registry rule, and lists Verus, LemmaScript, pulse-c, pulse-csharp, Gobra and TLA+", () => {
+test("the registry passes every registry rule, and lists Verus, LemmaScript, pulse-c, pulse-csharp, Gobra, fstar-fsharp and TLA+", () => {
     assert.ok(Array.isArray(registry));
-    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "tla"]);
+    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "fstar-fsharp", "tla"]);
     assert.deepEqual(registryProblems(registry), []);
     assert.deepEqual(registryProblems(backends), []);
 });
@@ -49,7 +49,7 @@ test("a backend's claim is read as a language key: one that isn't is reported, w
 test("a model backend keeps each model beside its source; an in-place backend has no folder: its spec is on the unit's own source and everything else in the unit's own crate or package, never under verified/ or models/", () => {
     for (const backend of registry as readonly ProofBackend[]) {
         const { root, model, env, spec, specModule, spots, clients, trust, crosscheck } = backend.setup.layout;
-        const inPlace = ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra"].includes(backend.id);
+        const inPlace = ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "fstar-fsharp"].includes(backend.id);
         if (inPlace) {
             assert.match(root, /^<[a-z]+>$/, `${backend.id}: the unit's own crate or package`);
             assert.equal(spec, unitSource, backend.id);

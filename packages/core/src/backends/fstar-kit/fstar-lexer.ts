@@ -264,6 +264,26 @@ export function lex(text: string): { blanked: string; tokens: Token[]; pragmas: 
 
 /**
 /**
+ * `text` as F* lexes it, for the trust gate's reading of TRUSTED comments: the text with only its comments blanked (each
+ * comment unit a space, line feeds kept), and each comment F* reads that starts with `//`, by where it starts and ends.
+ * A `//` inside a string or a block comment starts none, and one that F* reads as white space (`// IN F*:`) is no comment.
+ */
+export function fstarComments(text: string): { uncommented: string; lineComments: { start: number; end: number }[] } {
+  const { units, tables } = unitsOf(text);
+  const marks = fstarMarks(units, tables);
+  let uncommented = "";
+  for (let k = 0; k < text.length; k++) uncommented += marks[k] === "#" && text[k] !== "\n" ? " " : text[k];
+  const lineComments: { start: number; end: number }[] = [];
+  for (let k = 0; k < text.length; k++) {
+    if (marks[k] !== "#" || (k > 0 && marks[k - 1] === "#" && text[k - 1] !== "\n") || text.slice(k, k + 2) !== "//") continue;
+    let end = k;
+    while (end < text.length && marks[end] === "#" && text[end] !== "\n" && text[end] !== "\r") end++;
+    lineComments.push({ start: k, end });
+  }
+  return { uncommented, lineComments };
+}
+
+/**
  * `source` with what F* doesn't read as code blanked: each character of a comment and of a string's body becomes a
  * space, except a line feed, which stays. Everything else, the quotes around strings included, is kept as it is, so
  * the result has the source's length and its line feeds in the same places.

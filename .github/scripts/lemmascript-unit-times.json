@@ -5,6 +5,8 @@
   "packages/core/src/backends/artifact-rules.ts": 68,
   "packages/core/src/backends/dispatch-rules.test.ts": 118,
   "packages/core/src/backends/dispatch-rules.ts": 118,
+  "packages/core/src/backends/fstar-fsharp/fsharp-evidence-rules.test.ts": 58,
+  "packages/core/src/backends/fstar-fsharp/fsharp-evidence-rules.ts": 58,
   "packages/core/src/backends/fstar-kit/fstar-lexer-rules.test.ts": 92,
   "packages/core/src/backends/fstar-kit/fstar-lexer-rules.ts": 92,
   "packages/core/src/backends/fstar-kit/fstar-scan-rules.test.ts": 105,

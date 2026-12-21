@@ -149,6 +149,12 @@ lean_lib ExpandRules where
   srcDir := "src/backends/verus"
   roots := #[`«expand-rules.types», `«expand-rules.def», `«expand-rules.spec», `«expand-rules.proof», `«expand-rules.test.types», `«expand-rules.test.def»]
 
+-- src/backends/fstar-fsharp/fsharp-evidence-rules.ts and its tests
+lean_lib FSharpEvidenceRules where
+  srcDir := "src/backends/fstar-fsharp"
+  roots := #[`«fsharp-evidence-rules.types», `«fsharp-evidence-rules.def», `«fsharp-evidence-rules.proof», `«fsharp-evidence-rules.test.types»,
+    `«fsharp-evidence-rules.test.def», `«fsharp-evidence-rules.test.proof»]
+
 -- src/backends/fstar-kit/fstar-lexer-rules.ts and its tests
 lean_lib FStarLexerRules where
   srcDir := "src/backends/fstar-kit"
