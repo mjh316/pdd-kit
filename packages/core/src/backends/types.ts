@@ -1,5 +1,5 @@
 /** Everything a backend implements, and the registry's resolution types. The registry and resolveBackend live in registry.ts and resolve.ts. */
-export type BackendId = string;      // "verus" | "lemmascript" | "pulse-c" | "pulse-csharp" | "tla"; unique in the registry
+export type BackendId = string;      // "verus" | "lemmascript" | "pulse-c" | "pulse-csharp" | "gobra" | "fstar-fsharp" | "tla"; unique in the registry
 export type LanguageKey = string;    // normalizeLanguage() output: "rust", "c", "csharp", ...
 
 /**

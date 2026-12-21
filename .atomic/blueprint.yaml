@@ -41,6 +41,13 @@ knowledge:
       node bin/pdd-kit.mjs tool gobra install
       PDD_KIT_REAL_GOBRA=1 node --test --test-name-pattern='^real Gobra: ' packages/core/test/gobra-backend.test.ts
       The Go tests need go on PATH. The verifier uses its own pinned JRE and Z3. A Go module is required for build parity.
+  - name: fstar-fsharp
+    contents: |
+      node --import ./packages/core/test/support/hermetic.ts --test --test-force-exit packages/core/test/fstar-fsharp-backend.test.ts packages/core/src/backends/fstar-fsharp/fsharp-evidence-rules.test.ts
+      node bin/pdd-kit.mjs tool fstar-fsharp install
+      PDD_KIT_REAL_FSTAR_FSHARP=1 node --test --test-name-pattern='^real F\* and Custard: ' packages/core/test/fstar-fsharp-backend.test.ts
+      node bin/pdd-kit.mjs tool lemmascript trust packages/core/src/backends/fstar-fsharp/fsharp-evidence-rules.ts packages/core/src/backends/fstar-fsharp/fsharp-evidence-rules.test.ts
+      The real tests use the pinned F* and .NET SDK in the tools folder; the install fetches both, each by its pinned SHA-256.
   - name: gobra-packaging
     contents: |
       shellcheck scripts/tools/gobra/*.sh

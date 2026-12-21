@@ -7,7 +7,7 @@ This guide is for contributors who add or change a skill. A skill is a folder of
 Each skill is a folder, [`apps/skills/core/<name>/`](../../apps/skills/core/), that every agent gets. It holds `SKILL.md` and, when needed, `references/`, `scripts/` or `assets/`.
 
 - **Workflow skills:** `pdd-kit-manual`, `pdd-setup`, `pdd-plan`, `pdd-prove`, `pdd-ship`, `create-plan-artifact`, `pdd-voice` and `pl-research`.
-- **Backend skills:** `verus`, `lemmascript-typescript`, `pulse-c`, `pulse-csharp`, `gobra`, `tla`, and their helpers.
+- **Backend skills:** `verus`, `lemmascript-typescript`, `pulse-c`, `pulse-csharp`, `gobra`, `fstar-fsharp`, `tla`, and their helpers.
 
 The plugins that install from a Git marketplace carry committed copies of these folders. `npm run sync:skill-copies` writes the copies (see [Skill copies in plugins](project-and-development.md#skill-copies-in-plugins)).
 

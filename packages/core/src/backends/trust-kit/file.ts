@@ -19,7 +19,7 @@ import { trustGateUsages } from "./main.ts";
 import { printedPath } from "../../workflows/lib/printed-path.ts";
 
 /** The backends the one committed trust gate serves, in the order its usage lists them. */
-export const gateBackends = ["gobra", "lemmascript", "pulse-c", "pulse-csharp", "verus"] as const;
+export const gateBackends = ["fstar-fsharp", "gobra", "lemmascript", "pulse-c", "pulse-csharp", "verus"] as const;
 export type GateBackend = (typeof gateBackends)[number];
 
 /** The trust gate a project commits, which every in-place backend's CI step runs with Node.js. */
@@ -89,6 +89,7 @@ function splitBody(body: string): { imports: Map<string, Set<string>>; namespace
 
 /** How the gate is called for each backend it serves: the usage each backend's own code prints. */
 const usage: Record<GateBackend, string> = {
+  "fstar-fsharp": trustGateUsages["fstar-fsharp"],
   "gobra": trustGateUsages.gobra,
   "lemmascript": trustGateUsages.lemmascript,
   "pulse-c": trustGateUsages["pulse-c"],
@@ -98,6 +99,7 @@ const usage: Record<GateBackend, string> = {
 
 /** The assumptions each backend's own output shows, which the gate requires a TRUSTED comment on. */
 const assumptions: Record<GateBackend, string> = {
+  "fstar-fsharp": "the `assume val` declarations of each F* rewrite",
   "gobra": "Gobra's //@ trusted items, bodyless Go declarations, and domain axioms",
   "lemmascript": "lsc's externs and Lean's axioms",
   "pulse-c": "the outside functions PAL assumes and the raw Pulse it takes",
@@ -138,6 +140,7 @@ export async function trustGateScript(backends: ReadonlySet<GateBackend>): Promi
   const namespaces = new Map<string, Set<string>>();
   for (const part of [kit, verus]) for (const [module, names] of part?.namespaces ?? []) namespaces.set(module, new Set([...namespaces.get(module) ?? [], ...names]));
   const needs = [
+    ...served.includes("fstar-fsharp") ? ["for fstar-fsharp, the pinned F* in pdd-kit's tools folder"] : [],
     ...served.includes("gobra") ? ["for Gobra, Go on PATH and the pinned Temurin JRE, gobra.jar, and gobra-z3 in pdd-kit's tools folder"] : [],
     ...verus ? [`for Verus, cargo and Verus ${verusRelease.version}, the verus on PATH or, when PATH has none, the release in pdd-kit's tools folder, which it finds itself (it stops when that Verus is another release)`] : [],
     ...served.includes("lemmascript") ? [`for LemmaScript, lsc and lake on PATH and ${auditProgramFile} beside it`] : [],

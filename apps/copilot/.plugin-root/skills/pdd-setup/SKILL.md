@@ -1,7 +1,7 @@
 ---
 name: pdd-setup
 description: >
-  Set up Lean and Lake or each unit's proof backend (Verus, LemmaScript, Gobra, Pulse for C or C#, TLA+) and connect
+  Set up Lean and Lake or each unit's proof backend (Verus, LemmaScript, Gobra, Pulse for C or C#, F* for F#, TLA+) and connect
   verified code to the host application or library. Use when setting up verification in a repository,
   installing a backend toolchain, setting a crate or package up for in-place proofs, or before planning
   or proving in a project that isn't set up.
@@ -56,6 +56,7 @@ passes records `setup.ready` too; recording it again is harmless.
 | `lemmascript` | TypeScript, in place | `//@` on the functions where they are, Lean beside them, the Lake package at the package root beside `package.json`, and SPOTs in the package's `*.test.ts` | The host runs the same TypeScript: its `//@` annotations are comments |
 | `gobra` | Go, in place | `//@` and `/*@ ... @*/` on functions and methods, [`<package>/gobra_specs.gobra`](../gobra/SKILL.md#where-things-go) for shared specs, and SPOTs in `*_spots_test.go` called by ordinary `*_test.go` tests | The project's Go toolchain builds the same package. `go build` ignores the annotations and the `.gobra` file. |
 | `pulse-c` | C, in place through PAL, or a Pulse rewrite extracted to C | Annotations on each function's first declaration: its prototype in the library header, the declaration every caller includes, or its definition when it has no prototype; one `pal_specs.h` per library, a copy of PAL's `pal.h` beside the header that includes it, and SPOTs in the library's C tests | In place, the host builds the same annotated C; extracted, it builds the C the rewrite beside it produces |
+| `fstar-fsharp` | F#, through an F* rewrite extracted to F# | The F* rewrite in [`<Module>/`](../fstar-fsharp/SKILL.md#where-things-go) beside the original F#, its SPOT lemmas in `<Module>.Spots.fst`, refuted twins in `<Module>/refute/`, and a `// TRUSTED:` comment above each `assume val` | The F# project references the extracted `<Module>/fsharp/<Module>.fsproj` and calls `<Module>.<name>`; the original F# stays as the crosscheck's reference |
 | `pulse-csharp` | C#, in place through pal-csharp | Attributes on the C# members, one [`PalSpecs.cs`](../pulse-csharp/SKILL.md#where-things-go) per project, and SPOTs in the test project | Release builds without `PAL` but still resolves methods named in erased calls. Use `#if PAL` only for whole ghost declarations Release never needs. |
 | `tla` | A model of a protocol or state machine | `<Module>.model/` beside the owning source | The host keeps its code; trace replay ties model and code by tests, not proof |
 

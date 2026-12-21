@@ -14,6 +14,7 @@ PDD Kit proves code in place when a backend's proof tool accepts it. A protocol 
 | C | **Pulse for C** | In place with PAL, the C annotations of Pulse. When PAL refuses a construct, PDD Kit writes that part again in Pulse and extracts it back to C. |
 | C# | **Pulse for C#** | In place with `palcs`, the C# compiler for Pulse. |
 | Go | **Gobra** | In place for self-contained Go packages. Gobra checks `//@` and `/*@ ... @*/` contracts and checks for integer overflow. |
+| F# | **F\* for F#** | An F\* rewrite of the unit, in `<Module>/` beside its F#, which F\* proves and Custard's F# backend extracts into `<Module>/fsharp/`, the F# project your code references. F# has no verifier of its own, so every F# unit is proven this way. |
 | A protocol between several actors, in any language | **TLA+** | A model that the TLC model checker explores, tied to your code by tests. |
 | A state machine that no in-place backend takes | **TLA+** | A model, as for a protocol. |
 | Anything else, such as Python | None | The unit stays a trusted boundary. Its tests check it, and your agent's final report marks it trusted, not proven. |
@@ -57,7 +58,7 @@ To fix the backend for a language or for part of your project, create `.pdd-kit/
 - **`languages`:** Maps a language to a backend ID. If that backend refuses a unit, the unit falls back as usual.
 - **`units`:** Maps a unit name, a file, or a folder to a backend ID. Paths start at the project root, and the longest matching folder wins. This choice is explicit: if the backend refuses the unit, the plan stops and tells you why, instead of falling back.
 
-Both keys are optional. The backend IDs are `verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, `gobra`, and `tla`, in lowercase. To choose a backend for one plan only, tell your agent which backend to use.
+Both keys are optional. The backend IDs are `verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, `gobra`, `fstar-fsharp`, and `tla`, in lowercase. To choose a backend for one plan only, tell your agent which backend to use.
 
 ### Each backend's commands
 
@@ -81,6 +82,7 @@ Every backend has `mutate`, `differential`, and `spec-quality` (see [Spec qualit
 | **Pulse for C#** | `il` | Checks the compiled C# for `PalLang` calls left in production code, and for `.csproj` files that define `PAL` in a Release or Debug build. |
 | **Gobra** | `check FILE.go` | Checks the Go package with Gobra. Use `trust` to check the build and account for assumptions too. |
 | **Gobra** | `report FILE.go` | Shows what Gobra verified, which parts it assumed, and why a check failed. |
+| **F\* for F#** | `report FILE.fst` | Runs the pinned F\* on a rewrite's modules, and reports what it verified, its errors and escapes, and the lines its source scan marks. |
 | **TLA+** | `tlc SPEC_FILE` | Runs the TLC model checker, and gives one outcome: `PASS`, `COUNTEREXAMPLE` with its trace, `UNCHECKED`, or `ERROR`. `UNCHECKED` means that TLC did not check every state, for example after a timeout or a depth bound. |
 | **TLA+** | `cfg` | Writes a checked TLC configuration from a JSON description of the model. |
 | **TLA+** | `apalache` | Runs the pinned Apalache symbolic model checker with your arguments. |
@@ -102,6 +104,7 @@ PDD Kit adds these files:
 | **Pulse for C** | `<library>/pal_specs.h` | Your C tests | A copy of `pal.h`, any Pulse rewrite in `<Module>/`, `.github/pdd-kit/trust-gate.mjs` |
 | **Pulse for C#** | `<project>/PalSpecs.cs` | Your C# test project | `.github/pdd-kit/trust-gate.mjs` |
 | **Gobra** | `<package>/gobra_specs.gobra` | `*_spots_test.go` called by `*_test.go` | `.github/pdd-kit/trust-gate.mjs` |
+| **F\* for F#** | `<Module>/<Module>.Spec.fst` | `<Module>/<Module>.Spots.fst`, and refuted twins in `<Module>/refute/` | The rewrite in `<Module>/`, the extracted project in `<Module>/fsharp/`, a `ProjectReference` to it, `.github/pdd-kit/trust-gate.mjs` |
 | **TLA+** | None | `<owner>/<Module>.model/` | The model, its spec, TLC configurations, and `crosscheck/` |
 
 A spec module holds the specs of outside types and shared lemmas. It builds only for the proof tool, never for your release.
@@ -141,7 +144,7 @@ To run the gate, and to add it to CI, use these commands:
 | `pdd-kit tool BACKEND trust-gate --check` | Writes nothing. It exits `1` unless the committed file is current and serves the backend. |
 | `pdd-kit tool BACKEND knowledge` | Prints the CI steps for the backend: install its pinned tools, then run the gate. |
 
-Replace `BACKEND` with `verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, or `gobra`. Each backend's `trust --help` lists its arguments.
+Replace `BACKEND` with `verus`, `lemmascript`, `pulse-c`, `pulse-csharp`, `gobra`, or `fstar-fsharp`. Each backend's `trust --help` lists its arguments.
 
 ### Add the gate to CI
 
@@ -191,7 +194,7 @@ The following table shows what each line means, and the fix:
 After you fix the code, run `trust` again until it ends with `trust account: justified`.
 
 <details>
-<summary>The gate for Gobra, LemmaScript, Pulse for C, and Pulse for C#</summary>
+<summary>The gate for F* for F#, Gobra, LemmaScript, Pulse for C, and Pulse for C#</summary>
 
 These gates print the same `justified`, `MISSING`, and `STRAY` lines, with the same fixes. A failing account ends with the count of its problems:
 
@@ -208,6 +211,7 @@ To run each gate on your machine, use these commands:
 | **Pulse for C** | `pdd-kit tool pulse-c trust --run PAL_OUT FILE.c...` |
 | **Pulse for C#** | `pdd-kit tool pulse-csharp trust --out PALCS_OUT --palcs PALCS_DIR FILE.cs...` |
 | **Gobra** | `pdd-kit tool gobra trust FILE.go...` |
+| **F\* for F#** | `pdd-kit tool fstar-fsharp trust FILE.fst...` |
 
 `PAL_OUT` and `PALCS_OUT` are the folders where PAL and `palcs` wrote their output. `PALCS_DIR` is the `pal-csharp` checkout. Each command's `--help` lists the other options. Other lines name a refused construct, such as an admit, and why it fails. For the full list, see [What each backend's gate refuses](#what-each-backends-gate-refuses).
 
@@ -273,6 +277,14 @@ To run each gate on your machine, use these commands:
 - Use Go 1.24 or later and a 64-bit target. Keep imports in ordinary tests, not in verified files. PDD Kit refuses constructs the pinned verifier can translate incorrectly. Examples include floating point, interfaces, named integer types, parallel assignments and arithmetic in loop conditions.
 - Give each trusted declaration, bodyless function and domain axiom its own `// TRUSTED: <why>` comment. A comment cannot authorize `assume`, `inhale` or unchecked termination.
 - The gate runs Gobra and the Go build on the same private copy. If the inputs change during verification, rerun the check. A skipped body or a result from an imported package cannot count as a local proof. Each `*_refute_NAME.go` needs the matching `//go:build pdd_refute_NAME` tag. Gobra must reject its false assertion or postcondition. A syntax error or tool failure does not count.
+
+**F\* for F#:**
+
+- Name a file of the rewrite to check its whole folder: every `.fst` and `.fsti` there, and each refuted twin in its `refute/` folder. The root module is named after the folder.
+- The gate refuses every escape hatch (`admit`, `assume` in an expression, `magic`, `[@@admitted]`), every option pragma beyond a solver limit, solver overrides and hidden characters, an `.fsti` with no `.fst` beside it, and a module named like F\*'s own libraries. Only a top-level `assume val` can be trusted, with its own `// TRUSTED: <why>` comment above it or above its attribute.
+- F\* must verify every module with nothing admitted. The gate extracts the root module with Custard's F# backend again and requires the committed `fsharp/` folder to be that extraction, file for file: a hand edit, a missing file and an extra file each fail it.
+- F\* must refuse each refuted twin for a failed assertion (error 19). A typo, a name not found or a syntax error does not count.
+- The F# project builds the extracted project with its own SDK. CI builds each extracted project alone, with the .NET SDK PDD Kit pins.
 
 </details>
 

@@ -89,7 +89,7 @@ async function csFile(project: string, path: string, text: string, script: objec
 }
 
 test("pulse-csharp is registered and the default for C#, and the registry passes its rules with every skill on disk", async () => {
-    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "tla"]);
+    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "fstar-fsharp", "tla"]);
     assert.deepEqual(registryProblems(registry), []);
     assert.deepEqual(await missingSkills(registry, skillsRoot), []);
     assert.deepEqual(registry.filter(backend => backend.languages.includes("csharp")).map(backend => backend.id), ["pulse-csharp"]);

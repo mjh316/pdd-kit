@@ -508,6 +508,7 @@ const mutateExample: Record<string, { unit: string; override?: string; source: s
     "pulse-c": { unit: "Ring", source: "src/ring.c", file: "src/ring.c", input: "tests/ring_test.c" },
     "pulse-csharp": { unit: "Ledger", source: "src/Ledger.cs", file: "src/Ledger.cs", input: "tests/LedgerTests.cs" },
     gobra: { unit: "SafeMidpoint", source: "pkg/arith/arith.go", file: "pkg/arith/arith.go", input: "pkg/arith/arith_spots_test.go" },
+    "fstar-fsharp": { unit: "Shipping", source: "src/Shipping.fs", file: "src/Shipping/Shipping.fst", input: "src/Shipping/Shipping.Spots.fst" },
     tla: { unit: "Handshake", override: 'pdd-kit tool tla tlc src/Handshake.model/MCHandshake.tla | grep -q "^PASS:"', source: "src/handshake.ts", file: "src/Handshake.model/HandshakeSpec.tla", input: "src/Handshake.model/HandshakeSpots.tla" },
 };
 
@@ -1125,6 +1126,7 @@ const differentialExample: Record<string, { harness: string; mode: string; count
     "pulse-c": { harness: "crosscheck/Ring", mode: "pairwise", count: "1000 generated inputs" },
     "pulse-csharp": { harness: "crosscheck/Ledger", mode: "pairwise", count: "1000 generated inputs" },
     gobra: { harness: "crosscheck/SafeMidpoint", mode: "pairwise", count: "1000 generated inputs" },
+    "fstar-fsharp": { harness: "src/Shipping/crosscheck", mode: "pairwise", count: "1000 generated inputs" },
 };
 
 const differentialHelp = (backend: string): ToolHelp => {

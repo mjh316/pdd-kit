@@ -235,12 +235,24 @@ export const divergenceProbes: readonly LanguageProbes[] = [
   },
   {
     id: "ocaml",
-    label: "OCaml / F#",
-    aliases: ["ocaml", "ml", "mli", "f#", "fsharp", "fs", "fsx"],
+    label: "OCaml",
+    aliases: ["ocaml", "ml", "mli"],
     probes: [
-      "63-bit int (OCaml) vs 32-bit (F#)",
+      "63-bit int",
       "structural vs physical equality",
       "float nan comparisons",
+    ],
+  },
+  {
+    id: "fsharp",
+    label: "F#",
+    aliases: ["f#", "fsharp", "fs", "fsi", "fsx", "fsproj"],
+    probes: [
+      "int32 arithmetic wraps silently unless the file opens Checked",
+      "F* nat and int extract to bigint, a machine integer type to its .NET type",
+      "structural equality on records and unions vs reference equality on classes",
+      "float nan comparisons",
+      "culture-sensitive string comparison vs String.CompareOrdinal",
     ],
   },
   {

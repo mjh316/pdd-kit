@@ -352,8 +352,8 @@ export function planGate(gate: string, subject: string, slug: string, backends: 
 
 /** Credit a source target, given its stem, the module path lsc names and the closest Cargo package containing the linked file ("" at the top). */
 export function sourceCovers(backend: string, target: string, folder: boolean, stem: string, unit: string, crate: string, lean: string): boolean {
-  // Only Verus covers folders, only for Rust in the same crate; other source gates cover their exact inputs and LemmaScript's own Lean files
-  //@ ensures \result <==> ((backend === "verus" && unit.length >= 3 && unit.slice(unit.length - 3, unit.length) === ".rs" && (folder ? covers(target, true, "", unit) && covers(crate, true, "", target) : unit === target)) || (!folder && stem !== "" && ((backend === "lemmascript" && (target === stem + ".ts" || target === stem + ".mts" || target === stem + ".cts") && (unit === target || (lean !== "" && (unit === lean + ".types.lean" || unit === lean + ".def.lean" || unit === lean + ".spec.lean" || unit === lean + ".proof.lean")))) || (backend === "pulse-c" && (target === stem + ".c" || target === stem + ".h") && unit === target) || (backend === "pulse-csharp" && target === stem + ".cs" && unit === target) || (backend === "gobra" && (target === stem + ".go" || target === stem + ".gobra") && unit === target))))
+  // Only Verus covers folders, only for Rust in the same crate; other source gates cover their exact inputs (an F* rewrite's .fst and .fsti for fstar-fsharp) and LemmaScript's own Lean files
+  //@ ensures \result <==> ((backend === "verus" && unit.length >= 3 && unit.slice(unit.length - 3, unit.length) === ".rs" && (folder ? covers(target, true, "", unit) && covers(crate, true, "", target) : unit === target)) || (!folder && stem !== "" && ((backend === "lemmascript" && (target === stem + ".ts" || target === stem + ".mts" || target === stem + ".cts") && (unit === target || (lean !== "" && (unit === lean + ".types.lean" || unit === lean + ".def.lean" || unit === lean + ".spec.lean" || unit === lean + ".proof.lean")))) || (backend === "pulse-c" && (target === stem + ".c" || target === stem + ".h") && unit === target) || (backend === "pulse-csharp" && target === stem + ".cs" && unit === target) || (backend === "gobra" && (target === stem + ".go" || target === stem + ".gobra") && unit === target) || (backend === "fstar-fsharp" && (target === stem + ".fst" || target === stem + ".fsti") && unit === target))))
   if (backend === "verus") {
     if (unit.length < 3 || unit.slice(unit.length - 3, unit.length) !== ".rs") return false;
     if (!folder) return unit === target;
@@ -363,6 +363,7 @@ export function sourceCovers(backend: string, target: string, folder: boolean, s
   if (backend === "pulse-c") return unit === target && (target === stem + ".c" || target === stem + ".h");
   if (backend === "pulse-csharp") return unit === target && target === stem + ".cs";
   if (backend === "gobra") return unit === target && (target === stem + ".go" || target === stem + ".gobra");
+  if (backend === "fstar-fsharp") return unit === target && (target === stem + ".fst" || target === stem + ".fsti");
   if (backend !== "lemmascript") return false;
   if (target !== stem + ".ts" && target !== stem + ".mts" && target !== stem + ".cts") return false;
   return unit === target || (lean !== "" && (unit === lean + ".types.lean" || unit === lean + ".def.lean" || unit === lean + ".spec.lean" || unit === lean + ".proof.lean"));

@@ -11,7 +11,7 @@ const core = join(skillsRoot, "core");
 const read = (path: string) => readFile(join(core, path), "utf8");
 
 /** Each backend's own skill, the one that teaches modelling, specifying, proving and attacking in that backend. */
-const backendSkill: Readonly<Record<string, string>> = { verus: "verus", "pulse-c": "pulse-c", "pulse-csharp": "pulse-csharp", lemmascript: "lemmascript-typescript", gobra: "gobra", tla: "tla" };
+const backendSkill: Readonly<Record<string, string>> = { verus: "verus", "pulse-c": "pulse-c", "pulse-csharp": "pulse-csharp", lemmascript: "lemmascript-typescript", gobra: "gobra", "fstar-fsharp": "fstar-fsharp", tla: "tla" };
 
 const section = (text: string, heading: string) => {
   const start = text.indexOf(`\n## ${heading}`);

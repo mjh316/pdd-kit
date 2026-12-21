@@ -207,7 +207,7 @@ function namedFrom(t: string, n: number, name: string): boolean {
  * serves none. `t` holds that word exactly when the text it came from does, since the word holds no CR or LF.
  */
 export function servesBackend(t: string, backend: string): boolean {
-  //@ requires backend === "lemmascript" || backend === "pulse-c" || backend === "pulse-csharp" || backend === "verus" || backend === "gobra"
+  //@ requires backend === "lemmascript" || backend === "pulse-c" || backend === "pulse-csharp" || backend === "verus" || backend === "gobra" || backend === "fstar-fsharp"
   // The gate file rule says a gate serves the backends its first serves line names between commas, trim aside; with no such line, one holding trustGateModule serves LemmaScript, pulse-c and pulse-csharp
   //@ ensures forall(i: nat, i < t.length ==> !servesAt(t, i)) ==> (\result <==> ((backend === "lemmascript" || backend === "pulse-c" || backend === "pulse-csharp") && exists(m: nat, m < t.length && t.slice(m, m + 15) === "trustGateModule")))
   //@ ensures forall(s: nat, s < t.length && servesAt(t, s) && forall(j: nat, j < s ==> !servesAt(t, j)) ==> (\result <==> exists(p: nat, s + 27 <= p && p < t.length && forall(m: nat, s + 27 <= m && m <= p ==> charOf(t, m) !== "\n") && t.slice(p, p + backend.length) === backend && exists(a: nat, s + 27 <= a && a <= p && (a === s + 27 || charOf(t, a - 1) === ",") && forall(m: nat, a <= m && m < p ==> isTrimmed(charOf(t, m)))) && exists(z: nat, p + backend.length <= z && z <= t.length && (z === t.length || charOf(t, z) === "," || charOf(t, z) === "\n") && forall(m: nat, p + backend.length <= m && m < z ==> isTrimmed(charOf(t, m)) && charOf(t, m) !== "\n")))))

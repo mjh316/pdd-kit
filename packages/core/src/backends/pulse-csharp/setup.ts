@@ -179,7 +179,7 @@ const pinnedSdkLines = [
  * telemetry or first-run setup, so no other installation's SDKs or workloads mix in and HOME plays no part; else
  * `dotnet` from PATH, whose SDK the build's global.json then checks.
  */
-const pinnedDotnetLines = [
+export const pinnedDotnetLines = [
     ...pinnedSdkLines,
     "if pinned_sdk; then",
     '    dotnet="$sdk/dotnet"',
@@ -362,30 +362,38 @@ const sdkArchive = (platform: keyof typeof palcsSdkPin.archives) => palcsSdkPin.
  * of pal-csharp's installs, so on a machine its Z3 has no build for it stops first (see palcsGuard). It goes into its own folder in pdd-kit's tools folder (`dotnetSdkFolder`), where palcs, palcs's build and
  * pdd-kit's own .NET projects take it from, never onto PATH: a system dotnet without it can stay first there.
  */
-export const dotnetInstall: Command = {
-    lock: palcsSdkPin,
-    argv: [posixSh, "-c", [
-        ...palcsGuard,
-        ...absolutePathLines,
-        ...pinnedSdkLines,
-        "pinned_sdk && exit 0",
-        // Microsoft's archive of the pinned SDK for this machine, in a file of this run's own, unpacked into the pinned
-        // folder only when it has the pinned SHA-256.
-        sh`case "$system" in (Linux-x86_64) url=${sdkArchive("linux-x64").url} pinned=${sdkArchive("linux-x64").sha256} ;; (Linux-aarch64 | Linux-arm64) url=${sdkArchive("linux-arm64").url} pinned=${sdkArchive("linux-arm64").sha256} ;; (Darwin-x86_64) url=${sdkArchive("darwin-x64").url} pinned=${sdkArchive("darwin-x64").sha256} ;; (Darwin-arm64) url=${sdkArchive("darwin-arm64").url} pinned=${sdkArchive("darwin-arm64").sha256} ;; (*) printf '%s (%s)\\n' ${`.NET SDK ${palcsSdkPin.version} has no archive pdd-kit pins for this machine`} "$system" >&2; exit 1 ;; esac`.text,
-        'archive="$(system_run mktemp)"',
-        'staging=""',
-        `trap 'system_run rm -f "$archive"; [ -z "$staging" ] || system_run rm -rf "$staging"' EXIT`,
-        'curl -fsSL "$url" -o "$archive" || exit 1',
-        'sum="$(system_run sha256sum "$archive" 2>/dev/null || system_run shasum -a 256 "$archive")" || sum=""',
-        `[ "\${sum%% *}" = "$pinned" ] || { printf '%s has SHA-256 %s, not the %s pdd-kit pins, so the .NET SDK was not installed\\n' "$url" "\${sum%% *}" "$pinned" >&2; exit 1; }`,
-        // Unpacked into a new folder beside the pinned one, marked finished once tar has unpacked all of it, and only then
-        // put in the pinned one's place: an unpacking cut short leaves nothing there, and the next setup starts again.
-        'system_run mkdir -p "${sdk%/*}" && staging="$(system_run mktemp -d "${sdk%/*}/.unpacking.XXXXXX")" || exit 1',
-        `system_run tar -xzf "$archive" -C "$staging" || { printf '%s could not be unpacked whole, so the .NET SDK was not installed\\n' "$url" >&2; exit 1; }`,
-        sh`: > "$staging"/${sdkInstalledMark} || exit 1`.text,
-        '{ { [ ! -e "$sdk" ] && [ ! -L "$sdk" ]; } || system_run rm -rf "$sdk"; } && system_run mv "$staging" "$sdk" && staging="" || exit 1',
-    ].join("\n")],
-};
+export const dotnetInstall: Command = sdkInstallCommand(palcsGuard);
+
+/**
+ * The install of the pinned .NET SDK (see {@link dotnetInstall}) after `guard`, the lines that stop it first on a machine
+ * the backend that installs it doesn't install on, such as fstar-fsharp's, whose F* and SDK archives pdd-kit pins.
+ */
+export function sdkInstallCommand(guard: readonly string[]): Command {
+    return {
+        lock: palcsSdkPin,
+        argv: [posixSh, "-c", [
+            ...guard,
+            ...absolutePathLines,
+            ...pinnedSdkLines,
+            "pinned_sdk && exit 0",
+            // Microsoft's archive of the pinned SDK for this machine, in a file of this run's own, unpacked into the pinned
+            // folder only when it has the pinned SHA-256.
+            sh`case "$system" in (Linux-x86_64) url=${sdkArchive("linux-x64").url} pinned=${sdkArchive("linux-x64").sha256} ;; (Linux-aarch64 | Linux-arm64) url=${sdkArchive("linux-arm64").url} pinned=${sdkArchive("linux-arm64").sha256} ;; (Darwin-x86_64) url=${sdkArchive("darwin-x64").url} pinned=${sdkArchive("darwin-x64").sha256} ;; (Darwin-arm64) url=${sdkArchive("darwin-arm64").url} pinned=${sdkArchive("darwin-arm64").sha256} ;; (*) printf '%s (%s)\\n' ${`.NET SDK ${palcsSdkPin.version} has no archive pdd-kit pins for this machine`} "$system" >&2; exit 1 ;; esac`.text,
+            'archive="$(system_run mktemp)"',
+            'staging=""',
+            `trap 'system_run rm -f "$archive"; [ -z "$staging" ] || system_run rm -rf "$staging"' EXIT`,
+            'curl -fsSL "$url" -o "$archive" || exit 1',
+            'sum="$(system_run sha256sum "$archive" 2>/dev/null || system_run shasum -a 256 "$archive")" || sum=""',
+            `[ "\${sum%% *}" = "$pinned" ] || { printf '%s has SHA-256 %s, not the %s pdd-kit pins, so the .NET SDK was not installed\\n' "$url" "\${sum%% *}" "$pinned" >&2; exit 1; }`,
+            // Unpacked into a new folder beside the pinned one, marked finished once tar has unpacked all of it, and only then
+            // put in the pinned one's place: an unpacking cut short leaves nothing there, and the next setup starts again.
+            'system_run mkdir -p "${sdk%/*}" && staging="$(system_run mktemp -d "${sdk%/*}/.unpacking.XXXXXX")" || exit 1',
+            `system_run tar -xzf "$archive" -C "$staging" || { printf '%s could not be unpacked whole, so the .NET SDK was not installed\\n' "$url" >&2; exit 1; }`,
+            sh`: > "$staging"/${sdkInstalledMark} || exit 1`.text,
+            '{ { [ ! -e "$sdk" ] && [ ! -L "$sdk" ]; } || system_run rm -rf "$sdk"; } && system_run mv "$staging" "$sdk" && staging="" || exit 1',
+        ].join("\n")],
+    };
+}
 
 /**
  * opam's own release binary for each platform pal-csharp's Z3 has a build for (see palcsFStar), by its SHA-256: what

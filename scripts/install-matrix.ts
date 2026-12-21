@@ -231,6 +231,8 @@ const goMidpoint = (pkg: string, expr: string) => [
   "",
 ].join("\n");
 
+const fstarInc = (module: string, ensures: string) => `module ${module}\nmodule U32 = FStar.UInt32\n\nlet inc (x: U32.t{U32.v x < 100}) : r:U32.t{${ensures}} = U32.add x 1ul\n`;
+
 /** One cell for each backend in the registry: a backend without one fails the matrix until it has one. */
 export const cells: Readonly<Record<string, Cell>> = {
   verus: {
@@ -310,6 +312,17 @@ export const cells: Readonly<Record<string, Cell>> = {
       file: "packages/core/test/gobra-backend.test.ts",
       names: "^real Gobra: ",
       env: () => ({ PDD_KIT_REAL_GOBRA: "1" }),
+    },
+  },
+  "fstar-fsharp": {
+    files: { "src/Inc/Inc.fst": fstarInc("Inc", "U32.v r == U32.v x + 1"), "src/Wrong/Wrong.fst": fstarInc("Wrong", "U32.v r == U32.v x + 2") },
+    proved: ["src/Inc/Inc.fst"],
+    refuted: { files: ["src/Wrong/Wrong.fst"], says: /Subtyping check failed.*Failed to prove/s },
+    realTests: {
+      file: "packages/core/test/fstar-fsharp-backend.test.ts",
+      names: "^real F\\* and Custard: ",
+      env: () => ({ PDD_KIT_REAL_FSTAR_FSHARP: "1" }),
+      path: env => [dotnetSdkHome(env)],
     },
   },
   tla: {

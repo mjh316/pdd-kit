@@ -75,7 +75,7 @@ async function project(commit: string = verusRelease.commit): Promise<string> {
 
 test("Verus is registered, the default for Rust, and verifies it in place; a language no backend claims stays a trusted boundary", async t => {
     await fakeVerus(t);
-    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "tla"]);
+    assert.deepEqual(registry.map(backend => backend.id), ["verus", "lemmascript", "pulse-c", "pulse-csharp", "gobra", "fstar-fsharp", "tla"]);
     assert.deepEqual(registryProblems(registry), []);
     assert.deepEqual(await missingSkills(registry, skillsRoot), []);
     assert.deepEqual(verus.languages, ["rust"]);

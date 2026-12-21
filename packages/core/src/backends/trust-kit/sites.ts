@@ -1,5 +1,6 @@
 /**
- * The trust account of a TypeScript, C or C# source, as the LemmaScript, pulse-c and pulse-csharp gates check it: each
+ * The trust account of a TypeScript, C, C#, Go or F* source, as the LemmaScript, pulse-c, pulse-csharp, gobra and
+ * fstar-fsharp gates check it: each
  * assumption the tool's own output shows (a site) carries its own `// TRUSTED: <why>` comment in the comments directly
  * above it (and, in C#, the attribute lines among them), and every TRUSTED comment sits on one. Where several sites
  * share one block of comments, as two attributes of one member do, the block holds one TRUSTED comment for each.
@@ -13,8 +14,9 @@ import { agreeReadings, commentLines } from "./c-rules.ts";
 import { maskGoSource } from "../../workflows/lib/go-lex.ts";
 import { attributeLineFlags, maskText } from "./trust-mask-rules.ts";
 import { anchorIndex, blockStart, commentOnlyLine, isTrustedText, siteOrder, siteStanding, strayComments, strayInSource } from "./site-rules.ts";
+import { blankFStar, fstarComments } from "../fstar-kit/fstar-lexer.ts";
 
-export type Language = "typescript" | "c" | "csharp" | "go";
+export type Language = "typescript" | "c" | "csharp" | "go" | "fstar";
 
 /** One line comment: the line it is on (1-based) and its text, `//` included. */
 export type LineComment = { line: number; text: string };
@@ -39,6 +41,17 @@ export function maskSource(text: string, language: Language): { code: string; un
     return { code: agreed.code, uncommented: agreed.uncommented, comments: agreed.starts.map((start, index) => ({ line: lines[index]!, text: text.slice(start, agreed.ends[index]) })) };
   }
   if (language === "go") return maskGoSource(text);
+  if (language === "fstar") {
+    // F*'s own lexer says what is a comment, a string or code (fstar-lexer.ts); only a `//` comment can be a TRUSTED one.
+    const { uncommented, lineComments } = fstarComments(text);
+    let line = 1;
+    let at = 0;
+    const comments = lineComments.map(({ start, end }) => {
+      for (; at < start; at++) if (text[at] === "\n") line++;
+      return { line, text: text.slice(start, end) };
+    });
+    return { code: blankFStar(text), uncommented, comments };
+  }
   const masked = maskText(text, language !== "typescript", language === "csharp");
   const comments = masked.starts.map((start, index) => ({ line: masked.lines[index]!, text: text.slice(start, masked.ends[index]) }));
   return { code: masked.code, uncommented: masked.uncommented, comments };

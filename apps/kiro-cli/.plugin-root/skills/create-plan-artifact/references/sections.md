@@ -166,7 +166,7 @@ Each scenario's tags say how it is checked:
 
 | Tags | What checks it | Its group |
 | --- | --- | --- |
-| `@test @proved`, or `@test @planned` until it is | the checker, against a formal spec on the code (Verus, LemmaScript, Gobra, PAL); a test proven from the spec alone is `@proved` even while the entrypoint's body is a stub still to be proven | **Formal spec** |
+| `@test @proved`, or `@test @planned` until it is | the checker, against a formal spec on the code (Verus, LemmaScript, Gobra, PAL, F*); a test proven from the spec alone is `@proved` even while the entrypoint's body is a stub still to be proven | **Formal spec** |
 | `@test @checked`, or `@test @planned` until it is | the TLA+ model checker, against a model of the code | **Formal model** |
 | `@test @refuted` | a test that states a wrong result, which the proof must show can't happen; the checker refuses it, as the spec requires | the group of its check |
 | `@unit`, `@integration`, `@property` or `@differential`, with `@planned`, `@passed` or `@failed` | running the real code | the contract the proofs assume, when there is one |

@@ -247,7 +247,7 @@ For one small, pure function, PDD Kit does the same work inline, without a plan.
 Before your first proof, note these points:
 
 - **Proof tools.** Your agent uses the `pdd-setup` skill to install missing proof tools. Downloads need network access.
-- **Languages.** Verus checks Rust, LemmaScript checks TypeScript, Pulse checks C and C#, Gobra checks Go, and Lean checks native Lean code. For protocols and state machines, a TLA+ check covers a model, not the implementation itself.
+- **Languages.** Verus checks Rust, LemmaScript checks TypeScript, Pulse checks C and C#, Gobra checks Go, F\* checks F# through a rewrite it extracts back to F#, and Lean checks native Lean code. For protocols and state machines, a TLA+ check covers a model, not the implementation itself.
 - **Confirm intent.** Your agent walks you through the behavior and links to the plan. Confirming the behavior doesn't start a proof. To start one, say “Prove the plan.”
 
 These words appear in the report:

@@ -236,6 +236,9 @@ PDD Kit helps you prove code in place, in the same modules you build and ship:
 | **C** | Pulse |
 | **C#** | Pulse |
 | **Go** | Gobra |
+| **F#** | F\*, extracted to F# |
+
+F# has no verifier of its own: PDD Kit proves an F# unit as an F\* rewrite and extracts it back to the F# your project builds.
 
 For protocols and state machines, your agent can check a TLA+ model and compare it with the implementation through tests. A proof about the model alone doesn't prove the code. See [which tools can check your code](packages/core/docs/proof-backends.md).
 
@@ -321,7 +324,7 @@ flowchart TB
     protocol -- "no" --> native{"Written in Lean?"}
     native -- "yes" --> lean["Prove it directly<br/>with Lean"]
     native -- "no" --> inplace{"Does the language's backend<br/>accept the code in place?"}
-    inplace -- "yes" --> proved["Prove it in place<br/>Verus, LemmaScript, Pulse, Gobra"]
+    inplace -- "yes" --> proved["Prove it in place<br/>Verus, LemmaScript, Pulse, Gobra,<br/>or F* extracted to F#"]
     inplace -- "no" --> machine{"A state machine?"}
     machine -- "yes" --> tla
     machine -- "no" --> trusted["A trusted boundary<br/>with tests"]
@@ -387,7 +390,7 @@ To report a vulnerability, see [SECURITY.md](SECURITY.md). Do not report it in a
 
 PDD Kit builds on the work of these projects:
 
-- **Proof tools:** [Verus](https://github.com/verus-lang/verus), [LemmaScript](https://github.com/midspiral/lemmascript), [Lean 4](https://github.com/leanprover/lean4), [F\* and Pulse](https://github.com/FStarLang/FStar), [PAL](https://github.com/FStarLang/pal), [pal-csharp](https://github.com/FStarLang/pal-csharp), [KaRaMeL](https://github.com/FStarLang/karamel), [Gobra](https://github.com/viperproject/gobra), the [Z3](https://github.com/Z3Prover/z3) solver, the [TLA+ tools](https://github.com/tlaplus/tlaplus) and [Apalache](https://github.com/apalache-mc/apalache).
+- **Proof tools:** [Verus](https://github.com/verus-lang/verus), [LemmaScript](https://github.com/midspiral/lemmascript), [Lean 4](https://github.com/leanprover/lean4), [F\*, Pulse and Custard](https://github.com/FStarLang/FStar), [PAL](https://github.com/FStarLang/pal), [pal-csharp](https://github.com/FStarLang/pal-csharp), [KaRaMeL](https://github.com/FStarLang/karamel), [Gobra](https://github.com/viperproject/gobra), the [Z3](https://github.com/Z3Prover/z3) solver, the [TLA+ tools](https://github.com/tlaplus/tlaplus) and [Apalache](https://github.com/apalache-mc/apalache).
 
 - **Spec checking:** [SPOT](https://risemsr.github.io/blog/2026-04-16-spotting-specs/)
 

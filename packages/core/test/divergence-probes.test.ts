@@ -6,11 +6,11 @@ import {
   divergenceProbes, languageKey, languageProbes, normalizeLanguage, universalProbes,
 } from "../src/workflows/lib/divergence-probes.ts";
 
-test("the probe table covers all 26 supported languages with non-empty probe lists", () => {
-  assert.equal(divergenceProbes.length, 26);
+test("the probe table covers all 27 supported languages with non-empty probe lists", () => {
+  assert.equal(divergenceProbes.length, 27);
   const ids = new Set(divergenceProbes.map(row => row.id));
-  assert.equal(ids.size, 26, "every language id is unique");
-  for (const id of ["javascript", "python", "java", "csharp", "kotlin", "go", "rust", "c", "cpp", "swift", "objective-c", "ruby", "php", "scala", "dart", "elixir", "haskell", "ocaml", "lua", "r", "julia", "shell", "sql", "zig", "fortran", "cobol"]) {
+  assert.equal(ids.size, 27, "every language id is unique");
+  for (const id of ["javascript", "python", "java", "csharp", "kotlin", "go", "rust", "c", "cpp", "swift", "objective-c", "ruby", "php", "scala", "dart", "elixir", "haskell", "ocaml", "fsharp", "lua", "r", "julia", "shell", "sql", "zig", "fortran", "cobol"]) {
     const row = divergenceProbes.find(candidate => candidate.id === id);
     assert.ok(row, `missing ${id}`);
     assert.ok(row.probes.length >= 3, `${id} has at least 3 probes`);
@@ -39,7 +39,7 @@ test("language names, aliases and extensions resolve to one row each", () => {
     ["ts", "javascript"], ["js", "javascript"], [" TypeScript ", "javascript"], ["py", "python"], [".py", "python"], ["cs", "csharp"],
     ["C#", "csharp"], ["kt", "kotlin"], ["golang", "go"], ["gobra", "go"], ["rs", "rust"], ["Rust", "rust"], ["c++", "cpp"], ["cpp", "cpp"],
     ["objc", "objective-c"], ["Objective-C", "objective-c"], ["sh", "shell"], ["bash", "shell"], ["Shell (Bash)", "shell"],
-    ["F#", "ocaml"], ["erlang", "elixir"], ["c", "c"], ["COBOL", "cobol"], ["Elixir / Erlang", "elixir"],
+    ["F#", "fsharp"], ["fs", "fsharp"], ["ml", "ocaml"], ["erlang", "elixir"], ["c", "c"], ["COBOL", "cobol"], ["Elixir / Erlang", "elixir"],
     ["C (C11, cc -std=c11)", "c"], ["Python 3.12", "python"], ["Rust (edition 2021)", "rust"], ["TypeScript (Node 22)", "javascript"],
   ] as const) assert.equal(normalizeLanguage(name), id, name);
   assert.equal(normalizeLanguage("brainfuck"), undefined);

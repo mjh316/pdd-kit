@@ -28,7 +28,8 @@ export const palTool = verifierTool("pal", palPin.version, async dir => {
 const z3 = (dir: string) => join(dir, "lib", "fstar", `z3-${fstarPin.z3}`, "bin", process.platform === "win32" ? "z3.exe" : "z3");
 const krml = (dir: string) => join(dir, "bin", process.platform === "win32" ? "krml.exe" : "krml");
 
-const release = verifierTool("fstar", fstarPin.version, async (dir, signal) => {
+/** The pinned F* release as pdd-kit's tool set ships it, checked by the version and commit its `fstar.exe` prints. fstar-fsharp installs the same one. */
+export const fstarRelease = verifierTool("fstar", fstarPin.version, async (dir, signal) => {
     const fstar = join(dir, "bin", "fstar.exe");
     if (!await executable(fstar) || !await executable(krml(dir)) || !await executable(z3(dir)) || !existsSync(join(dir, "lib", "krml"))) return false;
     const version = await runProcess([fstar, "--version"], { cwd: dir, signal, timeoutMs: 30_000, env: { ...process.env, LC_ALL: "C" } });
@@ -47,7 +48,7 @@ export const releaseShell = [
 ];
 
 const managedReleaseBin = () => {
-    const bin = resolve(toolsHome(), release.tool, release.version, "bin");
+    const bin = resolve(toolsHome(), fstarRelease.tool, fstarRelease.version, "bin");
     return existsSync(join(bin, "fstar.exe")) ? bin : undefined;
 };
 
@@ -93,6 +94,6 @@ export async function ensurePulseC(cwd: string, signal: AbortSignal, purpose: "s
         const pal = await pinnedCheckout(palHome(cwd), "PDD_KIT_PAL_HOME", palTool, home => palPaths(home).pal, signal);
         if (purpose === "survey" && !existsSync(join(pal, "pdd-kit-build.json"))) return;
     }
-    const dir = await legacyRelease() ?? await pinnedToolHome(release, signal);
+    const dir = await legacyRelease() ?? await pinnedToolHome(fstarRelease, signal);
     onPath(join(dir, "bin"));
 }
